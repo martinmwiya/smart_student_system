@@ -1,0 +1,7 @@
+# Student Details
+
+- **NAME:** MARTIN MWIYA
+- **ID:** 2025559797
+- **PROGRAM:** BSc. ICT
+- **COURSE:** PROGRAMING
+- **COURSE CODE:** ICT214
