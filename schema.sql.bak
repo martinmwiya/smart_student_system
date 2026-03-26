@@ -1,0 +1,29 @@
+
+-- schema.sql
+CREATE DATABASE IF NOT EXISTS studentdb;
+USE studentdb;
+
+CREATE TABLE IF NOT EXISTS students(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  student_id VARCHAR(50) UNIQUE,
+  full_name VARCHAR(200),
+  program VARCHAR(100)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS marks(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  student_id VARCHAR(50),
+  subject VARCHAR(100),
+  mark INT,
+  FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Optional users table for admin login (you can create admin user here)
+CREATE TABLE IF NOT EXISTS users(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(100) UNIQUE,
+  password VARCHAR(200) -- store hashed password in production; plain text here for simplicity
+) ENGINE=InnoDB;
+
+-- Insert a default admin user (username: admin, password: admin123)
+INSERT IGNORE INTO users (username, password) VALUES ('admin', 'admin123');

@@ -1,0 +1,157 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Smart Student System - Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <!-- Header with icons and hamburger -->
+  <div class="header" role="banner">
+    <div class="inner">
+      <div class="brand">
+        <!-- school SVG icon -->
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L1 7l11 5 9-4.09V17h2V7L12 2z"></path></svg>
+        <h1>Smart Student Management</h1>
+      </div>
+
+      <div>
+        <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+          <!-- hamburger icon -->
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z"></path></svg>
+        </button>
+
+        <nav class="nav" role="navigation" aria-label="Main navigation">
+          <a class="btn" href="{{ url_for('index') }}">
+            <!-- dashboard icon -->
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zM13 21h8V11h-8v10zM13 3v6h8V3h-8z"></path></svg>
+            Dashboard
+          </a>
+
+          {% if session.get('logged_in') %}
+            <a class="btn" href="{{ url_for('add_student') }}">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M13 11h8v2h-8v8h-2v-8H3v-2h8V3h2v8z"></path></svg>
+              Add Student
+            </a>
+            <a class="btn" href="{{ url_for('export_csv', program=selected_program) }}">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zm7-18L5.33 9h3.34v6h6.66V9h3.34L12 2z"></path></svg>
+              Export CSV
+            </a>
+            <a class="btn secondary" href="{{ url_for('logout') }}">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M16 13v-2H7V8l-5 4 5 4v-3zM20 3h-8v2h8v14h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"></path></svg>
+              Logout
+            </a>
+          {% else %}
+            <a class="btn" href="{{ url_for('login') }}">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5v10zM4 19h6v2H4c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h6v2H4v14z"></path></svg>
+              Admin Login
+            </a>
+          {% endif %}
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile drawer -->
+  <div id="drawer" class="drawer" aria-hidden="true">
+    <div class="close"><button id="drawerClose" class="btn secondary" aria-label="Close menu">Close</button></div>
+    <a href="{{ url_for('index') }}"><svg class="icon" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zM13 21h8V11h-8v10zM13 3v6h8V3h-8z"></path></svg> Dashboard</a>
+    {% if session.get('logged_in') %}
+      <a href="{{ url_for('add_student') }}"><svg class="icon" viewBox="0 0 24 24"><path d="M13 11h8v2h-8v8h-2v-8H3v-2h8V3h2v8z"></path></svg> Add Student</a>
+      <a href="{{ url_for('export_csv', program=selected_program) }}"><svg class="icon" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zm7-18L5.33 9h3.34v6h6.66V9h3.34L12 2z"></path></svg> Export CSV</a>
+      <a href="{{ url_for('logout') }}"><svg class="icon" viewBox="0 0 24 24"><path d="M16 13v-2H7V8l-5 4 5 4v-3zM20 3h-8v2h8v14h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"></path></svg> Logout</a>
+    {% else %}
+      <a href="{{ url_for('login') }}"><svg class="icon" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5v10zM4 19h6v2H4c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h6v2H4v14z"></path></svg> Admin Login</a>
+    {% endif %}
+  </div>
+  <div id="overlay" class="overlay" tabindex="-1" aria-hidden="true"></div>
+
+  <!-- Main content -->
+  <div class="container" role="main">
+    <div class="topbar">
+      <form class="search" action="{{ url_for('search') }}" method="get">
+        <input type="text" name="q" placeholder="Search by ID or name" aria-label="Search">
+        <select name="program" aria-label="Filter by program">
+          {% for p in programs %}
+            <option value="{{ p }}" {% if p==selected_program %}selected{% endif %}>{{ p }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <div class="stats">Class Average: <strong>{{ class_avg }}</strong></div>
+    </div>
+
+    {% if top_performers %}
+      <div class="top-performer">Top Performer(s):
+        {% for t in top_performers %} {{ t.full_name }} ({{ t.student_id }}) - {{ t.average }}{% if not loop.last %}, {% endif %}{% endfor %}
+      </div>
+    {% endif %}
+
+    <table>
+      <thead><tr><th>Rank</th><th>ID</th><th>Name</th><th>Program</th><th>Average</th><th>Grade</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td>{{ s.rank }}</td>
+          <td>{{ s.student_id }}</td>
+          <td>{{ s.full_name }}</td>
+          <td>{{ s.program }}</td>
+          <td>{{ s.average }}</td>
+          <td>{{ s.grade }}</td>
+          <td class="actions">
+            <a href="{{ url_for('view_student', sid=s.student_id) }}">View</a>
+            {% if session.get('logged_in') %} |
+            <a href="{{ url_for('edit_student', sid=s.student_id) }}">Edit</a> |
+            <a href="{{ url_for('delete_student', sid=s.student_id) }}" onclick="return confirm('Delete this student?')">Delete</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No students yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul class="flashes">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>
+      {% endif %}
+    {% endwith %}
+
+    <div class="footer-note">Use the header buttons or the menu to switch between pages.</div>
+  </div>
+
+  <script>
+    // Drawer behavior
+    const hamburger = document.getElementById('hamburger');
+    const drawer = document.getElementById('drawer');
+    const overlay = document.getElementById('overlay');
+    const drawerClose = document.getElementById('drawerClose');
+
+    function openDrawer(){
+      drawer.classList.add('open');
+      overlay.classList.add('show');
+      drawer.setAttribute('aria-hidden','false');
+      hamburger.setAttribute('aria-expanded','true');
+      // trap focus (simple)
+      drawerClose.focus();
+    }
+    function closeDrawer(){
+      drawer.classList.remove('open');
+      overlay.classList.remove('show');
+      drawer.setAttribute('aria-hidden','true');
+      hamburger.setAttribute('aria-expanded','false');
+      hamburger.focus();
+    }
+
+    hamburger.addEventListener('click', openDrawer);
+    overlay.addEventListener('click', closeDrawer);
+    drawerClose.addEventListener('click', closeDrawer);
+
+    // close on Escape
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape' && drawer.classList.contains('open')) closeDrawer();
+    });
+  </script>
+</body>
+</html>

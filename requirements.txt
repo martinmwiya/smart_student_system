@@ -1,0 +1,3 @@
+Flask==2.2.5
+flask-mysqldb==1.0.1
+# If you prefer PyMySQL on Windows, replace flask-mysqldb with PyMySQL and use the PyMySQL app.py variant

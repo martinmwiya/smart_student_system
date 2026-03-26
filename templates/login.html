@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Admin Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="header">
+    <div class="inner">
+      <div class="brand"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2L1 7l11 5 9-4.09V17h2V7L12 2z"></path></svg><h1>Admin Login</h1></div>
+      <div>
+        <button class="hamburger" id="hamburger5" aria-label="Open menu"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z"></path></svg></button>
+        <nav class="nav"><a class="btn" href="{{ url_for('index') }}">Dashboard</a></nav>
+      </div>
+    </div>
+  </div>
+
+  <div id="drawer5" class="drawer" aria-hidden="true"><div class="close"><button id="drawerClose5" class="btn secondary">Close</button></div><a href="{{ url_for('index') }}">Dashboard</a></div>
+  <div id="overlay5" class="overlay" tabindex="-1" aria-hidden="true"></div>
+
+  <div class="container">
+    <form method="post" action="{{ url_for('login') }}">
+      <label>Username</label>
+      <input name="username" required>
+      <label>Password</label>
+      <input name="password" type="password" required>
+      <div style="margin-top:12px;">
+        <button class="btn" type="submit">Login</button>
+        <a class="btn secondary" href="{{ url_for('index') }}">Back</a>
+      </div>
+    </form>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul class="flashes">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <script>
+    const hamburger5=document.getElementById('hamburger5'),drawer5=document.getElementById('drawer5'),overlay5=document.getElementById('overlay5'),drawerClose5=document.getElementById('drawerClose5');
+    function openDrawer5(){drawer5.classList.add('open');overlay5.classList.add('show');drawer5.setAttribute('aria-hidden','false');hamburger5.setAttribute('aria-expanded','true');drawerClose5.focus();}
+    function closeDrawer5(){drawer5.classList.remove('open');overlay5.classList.remove('show');drawer5.setAttribute('aria-hidden','true');hamburger5.setAttribute('aria-expanded','false');hamburger5.focus();}
+    hamburger5.addEventListener('click',openDrawer5);overlay5.addEventListener('click',closeDrawer5);drawerClose5.addEventListener('click',closeDrawer5);
+    document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&drawer5.classList.contains('open'))closeDrawer5()});
+  </script>
+</body>
+</html>

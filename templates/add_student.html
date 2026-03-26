@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Add Student</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <!-- Header (same structure as index) -->
+  <div class="header" role="banner">
+    <div class="inner">
+      <div class="brand">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 2L1 7l11 5 9-4.09V17h2V7L12 2z"></path></svg>
+        <h1>Add Student</h1>
+      </div>
+
+      <div>
+        <button class="hamburger" id="hamburger2" aria-label="Open menu" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z"></path></svg>
+        </button>
+
+        <nav class="nav" role="navigation" aria-label="Main navigation">
+          <a class="btn" href="{{ url_for('index') }}"><svg class="icon" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zM13 21h8V11h-8v10zM13 3v6h8V3h-8z"></path></svg> Dashboard</a>
+          <a class="btn" href="{{ url_for('add_student') }}"><svg class="icon" viewBox="0 0 24 24"><path d="M13 11h8v2h-8v8h-2v-8H3v-2h8V3h2v8z"></path></svg> Add Student</a>
+          {% if session.get('logged_in') %}
+            <a class="btn secondary" href="{{ url_for('logout') }}">Logout</a>
+          {% else %}
+            <a class="btn secondary" href="{{ url_for('login') }}">Admin Login</a>
+          {% endif %}
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer (reused) -->
+  <div id="drawer2" class="drawer" aria-hidden="true">
+    <div class="close"><button id="drawerClose2" class="btn secondary">Close</button></div>
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <a href="{{ url_for('add_student') }}">Add Student</a>
+    {% if session.get('logged_in') %}<a href="{{ url_for('logout') }}">Logout</a>{% else %}<a href="{{ url_for('login') }}">Admin Login</a>{% endif %}
+  </div>
+  <div id="overlay2" class="overlay" tabindex="-1" aria-hidden="true"></div>
+
+  <div class="container">
+    <form method="post" action="{{ url_for('add_student') }}">
+      <label>Student ID</label>
+      <input name="student_id" required>
+
+      <label>Full Name</label>
+      <input name="full_name" required>
+
+      <label>Program / Class</label>
+      <input name="program">
+
+      <label>Subjects and Marks (at least 3)</label>
+      <div id="subjects"></div>
+      <button type="button" class="btn" onclick="addSubjectRow()">Add Subject</button>
+
+      <div style="margin-top:12px;">
+        <button class="btn" type="submit">Save Student</button>
+        <a class="btn secondary" href="{{ url_for('index') }}">Back</a>
+      </div>
+    </form>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul class="flashes">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <script>
+    // Drawer behavior (same as index)
+    const hamburger2 = document.getElementById('hamburger2');
+    const drawer2 = document.getElementById('drawer2');
+    const overlay2 = document.getElementById('overlay2');
+    const drawerClose2 = document.getElementById('drawerClose2');
+    function openDrawer2(){drawer2.classList.add('open');overlay2.classList.add('show');drawer2.setAttribute('aria-hidden','false');hamburger2.setAttribute('aria-expanded','true');drawerClose2.focus();}
+    function closeDrawer2(){drawer2.classList.remove('open');overlay2.classList.remove('show');drawer2.setAttribute('aria-hidden','true');hamburger2.setAttribute('aria-expanded','false');hamburger2.focus();}
+    hamburger2.addEventListener('click', openDrawer2);
+    overlay2.addEventListener('click', closeDrawer2);
+    drawerClose2.addEventListener('click', closeDrawer2);
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && drawer2.classList.contains('open')) closeDrawer2(); });
+
+    // Subject row helpers
+    function addSubjectRow(){
+      const container = document.getElementById('subjects');
+      const row = document.createElement('div');
+      row.className = 'subject-row';
+      row.innerHTML = '<input name="subject[]" placeholder="Subject name" required> <input name="mark[]" placeholder="Mark 0-100" required pattern="\\d{1,3}" oninput="validateMark(this)"> <button type="button" class="btn secondary" onclick="this.parentNode.remove()">Remove</button>';
+      container.appendChild(row);
+    }
+    function validateMark(el){const v=el.value;if(v==='')return;const n=Number(v);el.style.borderColor=(isNaN(n)||n<0||n>100)?'red':''}
+    window.onload=function(){const container=document.getElementById('subjects');while(container.children.length<3) addSubjectRow();}
+  </script>
+</body>
+</html>
